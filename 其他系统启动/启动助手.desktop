@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=矩阵论证明助手
+Comment=打开本地矩阵论证明工作台
+Icon=applications-science
+Terminal=false
+Exec=python3 -X utf8 -c "import pathlib,runpy,sys,urllib.parse; arg=sys.argv[1]; location=urllib.parse.unquote(urllib.parse.urlsplit(arg).path) if arg.startswith('file:') else arg; script=str(pathlib.Path(location).resolve().parents[1]/'prove.py'); sys.argv=[script,'--launch']; runpy.run_path(script,run_name='__main__')" %k

@@ -1,0 +1,60 @@
+{
+  "theorem_id": "transpose_mul",
+  "theorem_name": "矩阵乘积的转置公式",
+  "output_filename": "TransposeProduct.lean",
+  "candidate_commands": [
+    "exact Matrix.transpose_mul A B",
+    "exact Matrix.transpose_mul B A",
+    "exact Matrix.mul_apply A B",
+    "exact Matrix.mul_apply B A"
+  ],
+  "fault_explanation": "演示模式调换了乘积引理的两个实参。Lean尝试匹配BA，但B的列数p与A的行数m相互独立，导致类型不匹配。",
+  "goal": "theorem transposeProduct {R : Type u} [CommSemiring R] {m n p : Nat}\n    (A : Matrix (Fin m) (Fin n) R) (B : Matrix (Fin n) (Fin p) R) :\n    (A * B).transpose = B.transpose * A.transpose",
+  "model": "qwen2.5-coder:3b",
+  "model_digest": "847781a647fd4bdf0fad8878500056de2f9f6d0aa280a46f6cd84e0dedbdf84b",
+  "ollama_version": "0.40.23",
+  "lean_version": "Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "mathlib_commit": "b19a33db3379b26e9dd8e640ee93c4f0548fca0a",
+  "checks": [
+    {
+      "tactic": "exact Matrix.transpose_mul B A",
+      "passed": false,
+      "exit_code": 1,
+      "axioms": null,
+      "diagnostic": "Candidate1.lean:10:31: error: Application type mismatch: The argument\n  A\nhas type\n  Matrix (Fin m) (Fin n) R\nbut is expected to have type\n  Matrix (Fin p) ?m.20 R\nin the application\n  Matrix.transpose_mul B A\n'transposeProduct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    },
+    {
+      "tactic": "exact Matrix.transpose_mul A B",
+      "passed": true,
+      "exit_code": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "diagnostic": "'transposeProduct' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  ],
+  "fault_requested": true,
+  "fault_injected": true,
+  "lean_signatures": "@Matrix.transpose_mul : ∀ {l : Type u_2} {m : Type u_3} {n : Type u_4} {α : Type u_1} [inst : AddCommMonoid α]\n  [inst_1 : CommMagma α] [inst_2 : Fintype n] (M : Matrix m n α) (N : Matrix n l α),\n  (M * N).transpose = N.transpose * M.transpose\n@Matrix.mul_apply : ∀ {l : Type u_2} {m : Type u_3} {n : Type u_4} {α : Type u_1} [inst : Fintype m] [inst_1 : Mul α]\n  [inst_2 : AddCommMonoid α] {M : Matrix l m α} {N : Matrix m n α} {i : l} {k : n}, (M * N) i k = ∑ j, M i j * N j k",
+  "retrieval": {
+    "lemma": "Matrix.transpose_mul"
+  },
+  "generated": {
+    "lemma": "Matrix.transpose_mul",
+    "order": "A B",
+    "tactic": "exact Matrix.transpose_mul A B"
+  },
+  "recheck": {
+    "passed": true,
+    "exit_code": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "diagnostic": "'transposeProduct' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "final_tactic": "exact Matrix.transpose_mul A B"
+}

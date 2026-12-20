@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+contents="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+command_file="$contents/Resources/start.command"
+if [ "$#" -gt 0 ]; then
+    exec "$command_file" "$@"
+fi
+exec /usr/bin/open -a Terminal "$command_file"

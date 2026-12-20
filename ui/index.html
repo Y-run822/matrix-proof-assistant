@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>矩阵论证明助手</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="workbench">
+    <button class="scrim" id="scrim" type="button" aria-label="关闭侧栏" hidden></button>
+    <aside class="sidebar" id="sidebar" aria-label="任务侧栏">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div><div class="brand-name">矩阵论证明助手</div><div class="brand-meta">Lean 4 · Ollama</div></div>
+        <button class="button icon mobile-only" type="button" id="close-menu" aria-label="关闭侧栏">×</button>
+      </div>
+
+      <section class="sidebar-section controls" aria-labelledby="task-heading">
+        <h2 id="task-heading">证明任务</h2>
+        <div class="control-card">
+          <label for="theorem" class="field-label">定理选择</label>
+          <div class="theorem-field">
+            <select id="theorem" disabled><option value="">正在读取定理…</option></select>
+          </div>
+          <fieldset id="mode">
+            <legend class="visually-hidden">验证模式</legend>
+            <div class="segments">
+              <label><input type="radio" name="mode" value="fault" checked><span>故障注入演示</span></label>
+              <label><input type="radio" name="mode" value="standard"><span>标准直接证明</span></label>
+            </div>
+          </fieldset>
+          <label for="model" class="field-label">本地模型</label>
+          <div class="model-field"><span aria-hidden="true">›_</span><input id="model" value="qwen2.5-coder:3b" maxlength="256" autocomplete="off" spellcheck="false"></div>
+          <button class="button primary" type="button" id="start" disabled><span aria-hidden="true">▷</span> 开始形式化证明</button>
+          <button class="button secondary" type="button" id="check" disabled><span aria-hidden="true">↻</span> 复验导出成果</button>
+          <p class="inline-result" id="check-result" role="status" hidden></p>
+        </div>
+      </section>
+
+      <section class="sidebar-section threads" aria-labelledby="threads-heading">
+        <h2 id="threads-heading">任务记录</h2>
+        <div id="runs" class="run-list"><p class="muted sidebar-empty">正在读取任务记录…</p></div>
+      </section>
+
+      <footer class="environment">
+        <div class="environment-title"><span class="status-dot" id="connection-dot"></span> 本机环境 <span id="connection-text">连接中</span></div>
+        <dl>
+          <div><dt>Lean 4</dt><dd id="lean-version">—</dd></div>
+          <div><dt>Ollama</dt><dd id="ollama-version">—</dd></div>
+          <div><dt>mathlib</dt><dd id="mathlib-version">—</dd></div>
+        </dl>
+        <div class="footer-actions">
+          <button class="button quiet" type="button" id="theme" aria-pressed="false"><span aria-hidden="true">☾</span> 深色模式</button>
+          <button class="button quiet" type="button" id="shutdown" disabled>退出服务</button>
+        </div>
+      </footer>
+    </aside>
+
+    <main class="main-stage" id="stage">
+      <div class="topbar">
+        <button class="button icon mobile-only" type="button" id="open-menu" aria-controls="sidebar" aria-expanded="false" aria-label="打开任务侧栏">☰</button>
+        <span class="topbar-path">工作台 <i aria-hidden="true">/</i> <span>矩阵论</span></span>
+        <div id="verdict" class="pill neutral" role="status"><span class="status-dot"></span> 等待记录</div>
+      </div>
+
+      <div class="stage-content">
+        <header class="theorem">
+          <h1>矩阵乘积的转置公式</h1>
+          <div class="statement" aria-label="A与B乘积的转置等于B的转置乘以A的转置">
+            (<var>A</var> · <var>B</var>)<sup>T</sup> = <var>B</var><sup>T</sup> · <var>A</var><sup>T</sup>
+          </div>
+          <div class="dimensions" aria-label="矩阵维度">
+            <span><var>A</var> ∈ <var>R</var><sup>m×n</sup></span>
+            <span><var>B</var> ∈ <var>R</var><sup>n×p</sup></span>
+          </div>
+          <div class="axioms" id="axioms" hidden></div>
+        </header>
+
+        <section class="trace" aria-labelledby="trace-heading">
+          <div class="section-heading"><h2 id="trace-heading">执行时间线</h2><span id="trace-meta" class="muted"></span></div>
+          <div id="timeline" class="timeline"><p class="empty">正在读取证明轨迹…</p></div>
+          <details id="run-log" class="run-log" hidden><summary>运行日志</summary><pre></pre></details>
+        </section>
+      </div>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-labelledby="inspector-heading">
+      <div class="topbar inspector-top"><h2 id="inspector-heading">成果检查器</h2><span class="muted" id="artifact-origin">成果/</span></div>
+      <div class="inspector-content">
+        <div class="segments tabs" role="tablist" aria-label="成果文件">
+          <button type="button" id="tab-lean" role="tab" aria-selected="true" aria-controls="panel" data-tab="lean">TransposeProduct.lean</button>
+          <button type="button" id="tab-md" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" data-tab="md">证明说明</button>
+          <button type="button" id="tab-json" role="tab" aria-selected="false" aria-controls="panel" tabindex="-1" data-tab="json">运行记录.json</button>
+        </div>
+        <div id="panel" role="tabpanel" aria-labelledby="tab-lean" tabindex="0">
+          <div id="artifact-tools" class="artifact-tools"></div>
+          <div id="artifact-content"><p class="empty">正在读取导出成果…</p></div>
+          <div id="inspector-result" class="inline-result" role="status" hidden></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
